@@ -1,0 +1,136 @@
+body {
+  width: 320px;
+  overflow-x: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand__icon {
+  display: block;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.brand__title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__tagline {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--ct-muted);
+}
+
+.card {
+  padding: 13px 14px;
+}
+
+.card__label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card__hint {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ct-muted);
+}
+
+.card__error {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--ct-danger);
+}
+
+.tips__title {
+  margin-bottom: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ct-muted);
+}
+
+.tips__list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--ct-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--ct-surface);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.inline-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: -3px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ct-border);
+  font-size: 11px;
+  color: var(--ct-muted);
+}
+
+.footer__dot {
+  opacity: 0.5;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ct-accent);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--ct-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

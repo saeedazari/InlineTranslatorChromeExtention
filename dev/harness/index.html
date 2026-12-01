@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClickTranslate — Local Harness</title>
+    <style>
+      :root {
+        --ct-bg: hotpink; /* must NOT leak into the tooltip shadow DOM */
+        --ink: #1f2933;
+        --paper: #f7f7f3;
+        --accent: #4338ca;
+      }
+
+      * {
+        box-sizing: content-box; /* the tooltip resets this inside its shadow root */
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        letter-spacing: 0.01em;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 12px 20px;
+        background: #111827;
+        color: #f9fafb;
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+      }
+
+      .controls strong {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #a5b4fc;
+      }
+
+      .controls select,
+      .controls button {
+        padding: 4px 8px;
+        border: 1px solid #374151;
+        border-radius: 6px;
+        background: #1f2937;
+        color: #f9fafb;
+        font: inherit;
+      }
+
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 24px 140px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-family: system-ui, sans-serif;
+        font-size: 30px;
+        letter-spacing: -0.02em;
+      }
+
+      .lede {
+        margin: 0 0 32px;
+        color: #64748b;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+      }
+
+      h2 {
+        margin: 34px 0 12px;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b7280;
+      }
+
+      p {
+        margin: 0 0 18px;
+        font-size: 18px;
+        line-height: 1.8;
+      }
+
+      .word {
+        border-radius: 3px;
+        cursor: text;
+      }
+
+      .edge {
+        width: 300px;
+        margin-left: auto;
+        padding: 14px 16px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        text-align: right;
+        font-size: 15px;
+        background: #fff;
+      }
+
+      .edge p {
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0;
+      }
+
+      .inputs {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+      }
+
+      .inputs label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .inputs input,
+      .inputs textarea {
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+      }
+
+      .rtl {
+        direction: rtl;
+        text-align: right;
+        font-family: "Noto Naskh Arabic", Tahoma, serif;
+        font-size: 19px;
+      }
+
+      .no-select {
+        user-select: none;
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .filler {
+        height: 55vh;
+        display: grid;
+        place-items: center;
+        color: #cbd5e1;
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .host-test {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+      }
+
+      .host-test button {
+        padding: 7px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .tooltip-host {
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <strong>Harness</strong>
+      <label>
+        Mock:
+        <select id="mode">
+          <option value="ok">success</option>
+          <option value="slow">slow (loading)</option>
+          <option value="error">server error</option>
+          <option value="ratelimit">429 rate limit</option>
+          <option value="bad">invalid response</option>
+        </select>
+      </label>
+      <label>
+        Tooltip theme:
+        <select id="theme">
+          <option value="auto">system</option>
+          <option value="light">light</option>
+          <option value="dark">dark</option>
+        </select>
+      </label>
+      <button id="clear-cache" type="button">Clear cache</button>
+      <span id="host-clicks" data-count="0">Host clicks: 0</span>
+    </div>
+
+    <main class="page-content">
+      <h1>Reading Lab</h1>
+      <p class="lede">
+        Double-click a word, or drag over a phrase. The page also sets
+        <code>--ct-bg: hotpink</code> and <code>box-sizing: content-box</code> to prove the tooltip
+        is isolated inside its shadow root.
+      </p>
+
+      <h2>Word translation</h2>
+      <p id="p1">
+        The <span class="word" id="w-company">company</span>
+        <span class="word" id="w-implemented">implemented</span> a new
+        <span class="word" id="w-system">system</span> last year, and the results surprised
+        everyone.
+      </p>
+
+      <h2>Phrase translation</h2>
+      <p id="p2">
+        Learning a language through natural reading is one of the most effective study habits. Try
+        selecting “natural language” or “read a book”.
+      </p>
+
+      <h2>Shadow DOM content</h2>
+      <!-- Article text rendered inside an open shadow root, like msn.com does. -->
+      <div id="shadow-host"></div>
+
+      <h2>RTL content</h2>
+      <p id="p3" class="rtl">
+        این یک پاراگراف فارسی برای آزمایش متن راست‌به‌چپ است و باید درست نمایش داده شود.
+      </p>
+
+      <h2>Viewport edges</h2>
+      <div class="edge">
+        <p id="p4">
+          Researchers documented every unexpected edge case in the experiment, including this
+          deliberately long final sentence.
+        </p>
+      </div>
+
+      <h2>Inputs</h2>
+      <div class="inputs">
+        <label>
+          Input
+          <input id="demo-input" value="The company implemented a new system last year." />
+        </label>
+        <label>
+          Textarea
+          <textarea id="demo-textarea" rows="3">Natural language processing is fascinating.</textarea>
+        </label>
+      </div>
+
+      <h2>Host page interaction</h2>
+      <div class="host-test">
+        <button id="host-button" type="button">Host page button</button>
+        <span>Clicking the page must keep working normally.</span>
+      </div>
+      <p class="no-select" id="no-select">This heading cannot be selected</p>
+
+      <div class="filler">scroll space</div>
+
+      <h2>Bottom of the page</h2>
+      <p id="p5">
+        This final paragraph sits near the bottom of the viewport so the tooltip has to flip above
+        the selected word instead of being clipped.
+      </p>
+    </main>
+
+    <script src="/chrome-stub.js"></script>
+    <script src="/harness.js"></script>
+    <script src="/background.js"></script>
+    <script src="/content.js"></script>
+  </body>
+</html>

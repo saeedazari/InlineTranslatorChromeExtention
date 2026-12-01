@@ -1,0 +1,29 @@
+{
+  "name": "clicktranslate",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ClickTranslate - translate words and phrases while you read, without leaving the page.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build:pages": "vite build",
+    "build:content": "vite build --config vite.content.config.ts",
+    "build:background": "vite build --config vite.background.config.ts",
+    "build": "npm run typecheck && npm run build:pages && npm run build:content && npm run build:background",
+    "icons": "node scripts/generate-icons.mjs",
+    "harness": "node dev/harness/server.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.7",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}
